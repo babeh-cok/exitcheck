@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExitCheck — what your Solana wallet could actually realise</title>
+  <meta name="description" content="Paste a Solana wallet and see paper value vs estimated exit value, priced with CoinGecko onchain liquidity data.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%2314f195'/%3E%3Cpath d='M30 62 L50 34 L70 62' stroke='%230b1220' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"></span> ExitCheck</div>
+    <div class="attribution">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Solana wallet exit check</p>
+        <h1>Your portfolio value is a paper number. This is the exit number.</h1>
+        <p class="lede">Paste any Solana wallet. ExitCheck reads its SPL holdings onchain, prices them with CoinGecko, checks the deepest pool behind each token, and estimates what selling would actually realise after the liquidity haircut.</p>
+        <form id="check-form" class="check-form">
+          <label for="wallet">Solana wallet address</label>
+          <div class="input-row">
+            <input id="wallet" name="wallet" autocomplete="off" spellcheck="false" placeholder="e.g. 7xKz…9fQp" aria-describedby="form-note">
+            <button type="submit" id="check-btn">Check exit</button>
+          </div>
+          <p id="form-note" class="note">Read-only. No signing, no transaction, nothing leaves your browser except the address you check.</p>
+          <div class="secondary-actions">
+            <button type="button" id="connect-btn" class="ghost">Connect Phantom</button>
+            <button type="button" id="sample-btn" class="ghost">Try the sample portfolio</button>
+          </div>
+          <p id="error" class="error" role="alert" hidden></p>
+        </form>
+      </div>
+
+      <aside class="summary-card" aria-live="polite">
+        <div class="summary-head">
+          <span id="source-badge" class="badge">Sample portfolio</span>
+          <span id="checked-at" class="muted"></span>
+        </div>
+        <p class="summary-label">Paper value</p>
+        <p class="paper-value" id="paper-value">—</p>
+        <p class="summary-label">Estimated exit value</p>
+        <p class="exit-value" id="exit-value">—</p>
+        <div class="bar" aria-hidden="true"><div id="exit-bar"></div></div>
+        <p id="penalty-line" class="penalty-line"></p>
+        <p class="muted" style="font-size:.85rem">Estimate from current pool depth — actual fills vary with routing, timing and MEV. Not financial advice.</p>
+        <dl class="stats">
+          <div><dt>Trapped / no market</dt><dd id="stat-trapped">—</dd></div>
+          <div><dt>Dust positions</dt><dd id="stat-dust">—</dd></div>
+          <div><dt>Holdings checked</dt><dd id="stat-count">—</dd></div>
+          <div><dt>Biggest holding</dt><dd id="stat-top">—</dd></div>
+        </dl>
+        <div class="export-row">
+          <button type="button" id="copy-btn" class="ghost small">Copy summary</button>
+          <button type="button" id="csv-btn" class="ghost small">Download CSV</button>
+          <button type="button" id="share-btn" class="ghost small">Copy share link</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="leaks" id="leaks-section" hidden>
+      <h2>Biggest exit leaks</h2>
+      <div id="leaks" class="leak-grid"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Holdings</h2>
+        <p class="muted" id="holdings-note"></p>
+      </div>
+      <div id="holdings" class="holdings"></div>
+    </section>
+
+    <section class="method">
+      <h2>How the estimate works</h2>
+      <div class="method-grid">
+        <article>
+          <h3>1. Holdings from Solana</h3>
+          <p>Native SOL plus every classic SPL and Token-2022 balance are read from Solana RPC for the address you paste. Connecting Phantom only fills in your address.</p>
+        </article>
+        <article>
+          <h3>2. Price + pool depth from CoinGecko</h3>
+          <p>Each mint is priced through CoinGecko's onchain token data for Solana, including its top pool and that pool's reserve in USD.</p>
+        </article>
+        <article>
+          <h3>3. A conservative haircut, not a quote</h3>
+          <p>Selling into a pool moves its price. ExitCheck models that with a constant-product curve against the top pool's reserve, so thin pools show a real penalty and deep pools show almost none. Routing, concentrated liquidity and timing will change the real fill — treat this as a warning light, not financial advice.</p>
+        </article>
+      </div>
+      <p class="attribution-foot">Market and liquidity data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a>. Built for the Long Tail hackathon on Solana.</p>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
