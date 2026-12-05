@@ -1,0 +1,10 @@
+.env
+node_modules/
+*.log
+docs/video/
+GATE.md
+CONCEPTS.md
+SUBMISSION_DRAFT.md
+UPLOAD_KIT.md
+DEMO_SCRIPT.md
+tools/
