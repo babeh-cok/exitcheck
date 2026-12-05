@@ -45,8 +45,7 @@ async function readJsonBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
-export function createAppServer() {
-  return createServer(async (req, res) => {
+export async function handler(req, res) {
     try {
       const url = new URL(req.url, "http://localhost");
 
@@ -85,7 +84,10 @@ export function createAppServer() {
       const status = error?.code === "ENOENT" ? 404 : 400;
       sendJson(res, status, { error: error?.message ?? "Something went wrong." });
     }
-  });
+}
+
+export function createAppServer() {
+  return createServer(handler);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
